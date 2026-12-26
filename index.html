@@ -4,18 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoExam DZ — Rapport d'Expertise Certifié & Sticker QR</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     body {
@@ -26,13 +20,8 @@
       transition: all 0.15s ease-in-out;
     }
     @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #printable-sticker-area,
-      #printable-sticker-area * {
-        visibility: visible !important;
-      }
+      body * { visibility: hidden !important; }
+      #printable-sticker-area, #printable-sticker-area * { visibility: visible !important; }
       #printable-sticker-area {
         position: fixed !important;
         left: 50% !important;
@@ -52,33 +41,29 @@
 
   <!-- Toast Banner -->
   <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
-    <span id="toast-icon" class="text-emerald-400 font-bold"></span>
+    <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
     <span id="toast-message" class="flex-1"></span>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SCREEN 0: LOADING SCREEN                                  -->
-  <!-- ========================================================= -->
+  <!-- SCREEN 0: LOADING -->
   <div id="screen-loading" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
     <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center mb-3 animate-pulse">
-      <i data-lucide="shield-check" class="w-7 h-7"></i>
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
     </div>
     <p class="font-bold text-slate-800 text-sm">Connexion sécurisée au serveur...</p>
-    <p class="text-xs text-slate-400 mt-1">Vérification de l'authenticité du rapport</p>
+    <p id="loading-subtext" class="text-xs text-slate-400 mt-1">Vérification de l'authenticité du rapport</p>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SCREEN 1: INSPECTOR PIN LOCK SCREEN                       -->
-  <!-- ========================================================= -->
+  <!-- SCREEN 1: PIN LOCK -->
   <div id="screen-pin" class="hidden min-h-screen flex flex-col items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm p-6 rounded-3xl shadow-xl border border-slate-200 text-center space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto shadow-md">
-        <i data-lucide="lock" class="w-7 h-7"></i>
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
       </div>
       <div>
         <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Accès Centre Certifié</span>
         <h2 id="pin-shop-name" class="text-lg font-extrabold text-slate-900 mt-2">AUTO EXAM Ouled Fayet</h2>
-        <p class="text-xs text-slate-500 mt-1">Entrez le code PIN inspecteur pour créer ou imprimer des rapports QR.</p>
+        <p class="text-xs text-slate-500 mt-1">Entrez le code PIN inspecteur (2026) pour créer ou imprimer des rapports QR.</p>
       </div>
 
       <form onsubmit="handlePinSubmit(event)" class="space-y-3 pt-1">
@@ -91,15 +76,13 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SCREEN 2: INSPECTOR PRO APP (?shop=auto-exam)             -->
-  <!-- ========================================================= -->
+  <!-- SCREEN 2: INSPECTOR PRO APP -->
   <div id="app-inspector" class="hidden">
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold shadow-inner">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
           </div>
           <div>
             <div class="flex items-center gap-1.5">
@@ -111,29 +94,25 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button onclick="openHistoryModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition relative" title="Historique Cloud">
-            <i data-lucide="folder-clock" class="w-5 h-5"></i>
-            <span id="history-count-badge" class="absolute -top-1 -right-1 bg-emerald-500 text-slate-950 text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          <button onclick="openHistoryModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition relative text-xs font-bold" title="Historique Cloud">
+            Historique
+            <span id="history-count-badge" class="ml-1 bg-emerald-500 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
           </button>
-          <button onclick="lockInspectorSession()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Verrouiller">
-            <i data-lucide="lock" class="w-5 h-5"></i>
+          <button onclick="lockInspectorSession()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-xs font-bold" title="Verrouiller">
+            🔒
           </button>
         </div>
       </div>
 
-      <!-- 3-Step Workflow Tab Switcher -->
       <div class="max-w-lg mx-auto px-3 pb-2.5">
         <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
-          <button id="tab-btn-form" onclick="switchTab('form')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+          <button id="tab-btn-form" onclick="switchTab('form')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition">
             <span>1. Formulaire</span>
           </button>
-          <button id="tab-btn-sticker" onclick="switchTab('sticker')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <button id="tab-btn-sticker" onclick="switchTab('sticker')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition">
             <span>2. Sticker QR</span>
           </button>
-          <button id="tab-btn-public" onclick="switchTab('public')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <button id="tab-btn-public" onclick="switchTab('public')" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition">
             <span>3. Vue Client</span>
           </button>
         </div>
@@ -148,25 +127,18 @@
             <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Nouvelle Expertise</span>
             <span class="text-sm font-bold text-slate-800">Publication Cloud Instantanée</span>
           </div>
-          <button type="button" onclick="resetFormForNewVehicle()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-            Nouveau
+          <button type="button" onclick="resetFormForNewVehicle()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            + Nouveau
           </button>
         </div>
 
         <form id="inspection-form" onsubmit="handlePublishReport(event)" class="space-y-4">
-          <!-- Vehicle Identity -->
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-              <i data-lucide="car" class="w-4 h-4 text-emerald-600"></i>
-              <h2 class="font-bold text-sm text-slate-800">Identification du Véhicule</h2>
-            </div>
-
+            <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Identification du Véhicule</h2>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Marque, Modèle & Année *</label>
               <input type="text" id="input-car-title" required placeholder="Ex: Volkswagen Golf 7 GTD (2019)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kilométrage *</label>
@@ -179,64 +151,42 @@
             </div>
           </div>
 
-          <!-- 5 Core Inspection Checklists -->
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div class="flex items-center gap-2">
-                <i data-lucide="wrench" class="w-4 h-4 text-emerald-600"></i>
-                <h2 class="font-bold text-sm text-slate-800">Points de Contrôle (5 Organes)</h2>
-              </div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h2 class="font-bold text-sm text-slate-800">Points de Contrôle (5 Organes)</h2>
               <span class="text-[11px] text-slate-400 font-medium">Touchez pour noter</span>
             </div>
             <div id="checklist-container" class="space-y-3.5"></div>
           </div>
 
-          <!-- Overall Verdict & Notes -->
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-              <i data-lucide="award" class="w-4 h-4 text-emerald-600"></i>
-              <h2 class="font-bold text-sm text-slate-800">Verdict Global & Observations</h2>
+            <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Verdict Global & Observations</h2>
+            <div class="grid grid-cols-2 gap-2" id="verdict-selector">
+              <button type="button" data-verdict="Excellent" onclick="selectVerdict('Excellent')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🟢 Excellent État</button>
+              <button type="button" data-verdict="Bon" onclick="selectVerdict('Bon')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🔵 Bon / Sain</button>
+              <button type="button" data-verdict="À prévoir" onclick="selectVerdict('À prévoir')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🟡 Frais à prévoir</button>
+              <button type="button" data-verdict="Défaut majeur" onclick="selectVerdict('Défaut majeur')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🔴 Défaut Majeur</button>
             </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Appréciation Générale de l'Expert</label>
-              <div class="grid grid-cols-2 gap-2" id="verdict-selector">
-                <button type="button" data-verdict="Excellent" onclick="selectVerdict('Excellent')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🟢 Excellent État</button>
-                <button type="button" data-verdict="Bon" onclick="selectVerdict('Bon')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🔵 Bon / Sain</button>
-                <button type="button" data-verdict="À prévoir" onclick="selectVerdict('À prévoir')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🟡 Frais à prévoir</button>
-                <button type="button" data-verdict="Défaut majeur" onclick="selectVerdict('Défaut majeur')" class="verdict-btn py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5">🔴 Défaut Majeur</button>
-              </div>
-            </div>
-
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Observations détaillées</label>
-              <textarea id="input-notes" rows="3" placeholder="Ex: Moteur sain sans fuite. Légère retouche aile AV droite (210 microns). Aucun défaut critique au scanner." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <textarea id="input-notes" rows="3" placeholder="Ex: Moteur sain sans fuite. Légère retouche aile AV droite. Aucun défaut critique au scanner." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
           </div>
 
-          <!-- Photo Evidence -->
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div class="flex items-center gap-2">
-                <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
-                <h2 class="font-bold text-sm text-slate-800">Photos Preuves (Max 4)</h2>
-              </div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h2 class="font-bold text-sm text-slate-800">Photos Preuves (Max 4)</h2>
               <span id="photo-counter" class="text-xs font-semibold text-slate-400">0/4</span>
             </div>
-
             <label class="flex flex-col items-center justify-center w-full py-4 px-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
-              <i data-lucide="image-plus" class="w-6 h-6 text-slate-500 mb-1"></i>
-              <span class="text-xs font-bold text-slate-700">Prendre une photo ou choisir</span>
+              <span class="text-xs font-bold text-slate-700">📷 Prendre une photo ou choisir</span>
               <span class="text-[11px] text-slate-400 mt-0.5">Compression auto rapide vers Cloud</span>
               <input type="file" id="input-photos" accept="image/*" multiple class="hidden" onchange="handlePhotoSelection(event)" />
             </label>
-
             <div id="form-photo-grid" class="grid grid-cols-4 gap-2 empty:hidden"></div>
           </div>
 
-          <!-- Publish Button -->
           <button type="submit" id="btn-publish" class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
-            <i data-lucide="cloud-upload" class="w-5 h-5"></i>
             <span id="btn-publish-text">Publier en Ligne & Générer Sticker QR</span>
           </button>
         </form>
@@ -244,86 +194,17 @@
 
       <!-- TAB 2: STICKER QR -->
       <section id="view-sticker" class="hidden space-y-5">
-        <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm flex items-start gap-3">
-          <div class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 mt-0.5">
-            <i data-lucide="globe" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="font-bold text-sm">Lien QR Public Actif à Distance</h2>
-            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-              Ce QR code fonctionne depuis n'importe quelle wilaya. Imprimez-le en <strong>4×4 cm ou 5×5 cm</strong> pour le pare-brise.
-            </p>
-          </div>
+        <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
+          <h2 class="font-bold text-sm text-emerald-400">Lien QR Public Actif à Distance</h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Ce QR code fonctionne depuis n'importe quelle wilaya. Imprimez-le en <strong>4×4 cm ou 5×5 cm</strong> pour le pare-brise.
+          </p>
         </div>
 
-        <div class="bg-gradient-to-br from-sky-900 via-slate-800 to-slate-900 p-6 rounded-3xl shadow-inner flex flex-col items-center justify-center relative overflow-hidden">
-          <div class="absolute -top-10 -left-10 w-40 h-72 bg-white/5 rotate-12 pointer-events-none"></div>
+        <div class="bg-gradient-to-br from-sky-900 via-slate-800 to-slate-900 p-6 rounded-3xl shadow-inner flex flex-col items-center justify-center">
           <span class="text-[10px] uppercase tracking-widest text-sky-200/70 font-semibold mb-4">Aperçu sur vitre véhicule</span>
 
           <div id="printable-sticker-area" class="bg-white text-slate-950 w-64 p-3.5 rounded-2xl shadow-2xl border-2 border-slate-900 flex flex-col items-center text-center">
             <div class="w-full bg-slate-950 text-white py-1.5 px-2 rounded-lg mb-2.5">
               <p class="text-[10px] font-extrabold tracking-wider uppercase leading-tight">RAPPORT D'EXPERTISE</p>
-              <p id="sticker-shop-name" class="text-[9px] text-emerald-400 font-semibold truncate">AUTO EXAM</p>
-            </div>
-
-            <div class="bg-white p-2 rounded-xl border border-slate-200 flex items-center justify-center">
-              <div id="qrcode-container"></div>
-            </div>
-
-            <div class="mt-2.5 w-full">
-              <div class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-300">
-                <span class="text-[10px] font-bold text-slate-500">N°</span>
-                <span id="sticker-report-id" class="text-xs font-extrabold tracking-wider text-slate-900">DZ-0000</span>
-              </div>
-              <p id="sticker-car-title" class="text-[11px] font-bold text-slate-800 mt-1 truncate px-1">Véhicule</p>
-            </div>
-
-            <div class="w-full border-t border-dashed border-slate-300 mt-2 pt-1.5">
-              <p class="text-[10px] font-extrabold uppercase tracking-tight text-slate-900">Scannez pour voir l'état réel</p>
-              <p id="sticker-shop-phone" class="text-[10px] font-semibold text-slate-600 mt-0.5">Tél: 0553 20 49 51</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="window.print()" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition">
-            <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
-            <span>Imprimer Sticker</span>
-          </button>
-          <button onclick="downloadStickerPNG()" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
-            <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
-            <span>Télécharger PNG</span>
-          </button>
-        </div>
-
-        <button onclick="copyPublicLink()" class="w-full py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition">
-          <i data-lucide="link" class="w-4 h-4"></i>
-          <span>Copier le lien direct du rapport (WhatsApp)</span>
-        </button>
-
-        <button onclick="switchTab('public')" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition">
-          <i data-lucide="eye" class="w-4 h-4"></i>
-          <span>Voir la fiche acheteur en direct</span>
-        </button>
-      </section>
-    </main>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- SCREEN 3: PUBLIC BUYER REPORT VIEW (SHARED BY SCAN & TAB) -->
-  <!-- ========================================================= -->
-  <div id="public-report-wrapper" class="hidden max-w-lg mx-auto px-4 pt-4 space-y-4">
-    <!-- Verified Banner -->
-    <div class="bg-emerald-950 text-white p-4 rounded-2xl shadow-md border border-emerald-800 relative overflow-hidden">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
-            <i data-lucide="badge-check" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Rapport Certifié & Verrouillé</span>
-            <p id="pub-shop-name" class="text-sm font-bold text-white mt-0.5">AUTO EXAM Ouled Fayet</p>
-            <p id="pub-date-id" class="text-[11px] text-emerald-200/80 mt-0.5">Réf: DZ-0000</p>
-          </div>
-        </div>
-        <span class="bg-emerald-500 text-slate-950 text-[10px] font-ex
+              <p id="sticker-shop-name" class="text-[9px] text-emerald-400 font-semibold truncate">AUTO EXAM</p
