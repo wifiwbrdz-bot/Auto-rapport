@@ -207,4 +207,103 @@
           <div id="printable-sticker-area" class="bg-white text-slate-950 w-64 p-3.5 rounded-2xl shadow-2xl border-2 border-slate-900 flex flex-col items-center text-center">
             <div class="w-full bg-slate-950 text-white py-1.5 px-2 rounded-lg mb-2.5">
               <p class="text-[10px] font-extrabold tracking-wider uppercase leading-tight">RAPPORT D'EXPERTISE</p>
-              <p id="sticker-shop-name" class="text-[9px] text-emerald-400 font-semibold truncate">AUTO EXAM</p
+              <p id="sticker-shop-name" class="text-[9px] text-emerald-400 font-semibold truncate">AUTO EXAM</p>
+            </div>
+            <div class="bg-white p-2 rounded-xl border border-slate-200 flex items-center justify-center">
+              <div id="qrcode-container"></div>
+            </div>
+            <div class="mt-2.5 w-full">
+              <div class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-300">
+                <span class="text-[10px] font-bold text-slate-500">N°</span>
+                <span id="sticker-report-id" class="text-xs font-extrabold tracking-wider text-slate-900">DZ-0000</span>
+              </div>
+              <p id="sticker-car-title" class="text-[11px] font-bold text-slate-800 mt-1 truncate px-1">Véhicule</p>
+            </div>
+            <div class="w-full border-t border-dashed border-slate-300 mt-2 pt-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-tight text-slate-900">Scannez pour voir l'état réel</p>
+              <p id="sticker-shop-phone" class="text-[10px] font-semibold text-slate-600 mt-0.5">Tél: 0553 20 49 51</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="window.print()" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition">
+            🖨️ Imprimer Sticker
+          </button>
+          <button onclick="downloadStickerPNG()" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs shadow-sm transition">
+            ⬇️ Télécharger PNG
+          </button>
+        </div>
+
+        <button onclick="copyPublicLink()" class="w-full py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">
+          🔗 Copier le lien direct du rapport (WhatsApp)
+        </button>
+
+        <button onclick="switchTab('public')" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+          👁️ Voir la fiche acheteur en direct
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCREEN 3: PUBLIC BUYER VIEW -->
+  <div id="public-report-wrapper" class="hidden max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <div class="bg-emerald-950 text-white p-4 rounded-2xl shadow-md border border-emerald-800">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">✓ Rapport Certifié & Verrouillé</span>
+          <p id="pub-shop-name" class="text-sm font-bold text-white mt-0.5">AUTO EXAM Ouled Fayet</p>
+          <p id="pub-date-id" class="text-[11px] text-emerald-200/80 mt-0.5">Réf: DZ-0000</p>
+        </div>
+        <span class="bg-emerald-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg uppercase tracking-wide shrink-0">
+          Authentique
+        </span>
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Véhicule contrôlé</span>
+          <h2 id="pub-car-title" class="text-lg font-extrabold text-slate-900 leading-snug">-</h2>
+        </div>
+        <div id="pub-verdict-badge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border shrink-0">Bon</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Kilométrage relevé</span>
+          <span id="pub-car-km" class="text-sm font-extrabold text-slate-900">-</span>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Immatriculation / VIN</span>
+          <span id="pub-car-plate" class="text-sm font-extrabold text-slate-900 uppercase">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-bold text-sm text-slate-800">Résultats du Diagnostic</h3>
+        <span class="text-[11px] font-medium text-slate-400">5 points contrôlés</span>
+      </div>
+      <div id="pub-checklist-results" class="divide-y divide-slate-100"></div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2">
+      <h3 class="font-bold text-sm text-slate-800">Observations de l'Expert</h3>
+      <p id="pub-notes" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/60"></p>
+    </div>
+
+    <div id="pub-photos-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3 hidden">
+      <h3 class="font-bold text-sm text-slate-800">Photos de l'Inspection</h3>
+      <div id="pub-photos-grid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+
+    <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-md space-y-3">
+      <div>
+        <p class="text-[11px] text-slate-400 font-medium">Vous achetez un véhicule ?</p>
+        <p class="text-sm font-bold text-white">Contacter le centre d'expertise</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <a id="pub-call-link" href="#" class="py-3 px-3 rounded-xl bg-white text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 hover:
